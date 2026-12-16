@@ -1,0 +1,695 @@
+name: Deploy Cat Town Save Fix Preview
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > /tmp/release.json <<'CAT_MANIFEST'
+          {
+           "apple-touch-icon.png":[
+            "1f896b9dd77ff88339e5bf5c4de2f4d716c2707006a9ca3725ccec7dd9bc8eb9",
+            "1f896b9dd77ff88339e5bf5c4de2f4d716c2707006a9ca3725ccec7dd9bc8eb9",
+            null
+           ],
+           "camp.js":[
+            "bec113ac71f407ce79ff89609e89f8b707c5b98cedb285022dd40bf29059872d",
+            "fc114bcf0deea12561618e4009e7837e5f6253b5c6fb39dbec9789e020fd3b9f",
+            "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"
+           ],
+           "care.js":[
+            "c9eea69d8d6c2632b1246b20eb3a961a6c1cbf9c5f4412a487b4eedd84895043",
+            "db5c628a4f79d9c89964593e7d92552af5e7312c9b2c6d2b564eeec6aaac5d2c",
+            "QlNESUZGNDCBAAAAAAAAAC4AAAAAAAAA9FYAAAAAAABCWmg5MUFZJlNZjwhd9gAAW3/t/joQAEghAYCEAARI4ADAACBQBIoAQCAACABAgCAASGoI9QANPSGmIABpqgAAAAAeUTsekWOcb8tX0vgeGJpYGqXKrMiUtqEABBQ+4j4QAHDer9svjKZAAGZxhmCSCEBJJyKJ+LuSKcKEhHhC77BCWmg5MUFZJlNZBg/EnwAAK8QAwAAAgAAIIAAwzAUppqk2BTxdyRThQkAYPxJ8QlpoORdyRThQkAAAAAA="
+           ],
+           "cats8.js":[
+            "cb15fc72f48f13c3250ce85f1fea5b2724fdc453315ac3b7bac40f59d79c7490",
+            "cd63bef448ae4214d67341573500f4ce4b4315008925d86a3ab51ed7f3c17450",
+            "QlNESUZGNDBAAQAAAAAAAC4AAAAAAAAArX8BAAAAAABCWmg5MUFZJlNZZ33XPAAANH/////1Wp3tfgwPEolLs6KIdFEwQEEgIEUABAAQA0xYOAYwAMphXqKZGgRo9IYE0aNGE9Jg00aNRkDNTCYGhqemKeoVRiPFNAAAADINBo9TE0AAAAAABE9TVTRghgTCYjABDAABNMAAAAJgYx5QZDtzr6V6P1Rq1ipWs2hq0dVSpl98a6St1Oyj5qIeiszm5THLYsiuVQ4B5x84CK5BBEsBSS8sQwCGExbVIamEaQxGmMigMCEVEFhlhG8qQAAEItgjZMODP2Y90Wg784mmiuc4GZvZY4ngAE2Nu5OMRzVv1MO76V9lfd4IgAE/Sj8dOfMqPNONvIV4P9II8Uh6Kb4GCJmEJABAEQCCMGDNKTBISQACACAHYJMISgAgAkepoIjBGCR3F3JFOFCQZ33XPEJaaDkxQVkmU1n3dzqrAADA0ADAABAAAAggADDMBSmmgLYQLxdyRThQkPd3OqtCWmg5MUFZJlNZefbNiQAAAwmAIAACocAAIAAxDAEGm0KGASi7kinChIPPtmxI"
+           ],
+           "cats8.webp":[
+            "8986441a3d3279e728d751cbe406a5877b780b71dff3bed5716e43b2e4f17096",
+            "8986441a3d3279e728d751cbe406a5877b780b71dff3bed5716e43b2e4f17096",
+            null
+           ],
+           "coin.svg":[
+            "d450a97107f7728dbabf2acb423e192f6bf842ef7e33e1a6daf40a8f385f8af2",
+            "d450a97107f7728dbabf2acb423e192f6bf842ef7e33e1a6daf40a8f385f8af2",
+            null
+           ],
+           "favicon-32.png":[
+            "5e8d30ab66aea5186840b625303c4cf6bfee4a868596e13cd33b9534892c0cd8",
+            "5e8d30ab66aea5186840b625303c4cf6bfee4a868596e13cd33b9534892c0cd8",
+            null
+           ],
+           "favicon.ico":[
+            "c14d39895229b6454027893d4889b695f25e256b9309455ca64a5ddb1f0eecd2",
+            "c14d39895229b6454027893d4889b695f25e256b9309455ca64a5ddb1f0eecd2",
+            null
+           ],
+           "fonts/secular-he.woff2":[
+            "987c75c573c9c46fbfda66580443b96e1b0b9619f9e3be16cf9ceb2c7b078b52",
+            "987c75c573c9c46fbfda66580443b96e1b0b9619f9e3be16cf9ceb2c7b078b52",
+            null
+           ],
+           "fonts/secular-lat.woff2":[
+            "a778f683694577399bab940aaecc03055ca0f106205a70dd816a518919322ecd",
+            "a778f683694577399bab940aaecc03055ca0f106205a70dd816a518919322ecd",
+            null
+           ],
+           "fonts/varela-he.woff2":[
+            "95b006d0ffb94d6aba0e31a20a7beda9560b6aa7b4186565bccc7bdb63711407",
+            "95b006d0ffb94d6aba0e31a20a7beda9560b6aa7b4186565bccc7bdb63711407",
+            null
+           ],
+           "fonts/varela-lat.woff2":[
+            "09d12b49946bf6418d1caa3cf41bff0fff32dcd360ed0bae8abd7b26b29dedb7",
+            "09d12b49946bf6418d1caa3cf41bff0fff32dcd360ed0bae8abd7b26b29dedb7",
+            null
+           ],
+           "hero-960.jpg":[
+            "f8c04901dfaf48c5a5f1c264c2726e5d6cf12cb4301fda3c02953bccdb1441a7",
+            "f8c04901dfaf48c5a5f1c264c2726e5d6cf12cb4301fda3c02953bccdb1441a7",
+            null
+           ],
+           "hero.webp":[
+            "125374285d70d7b3783f18763f6464704b1120dac58447ec9dd7f4fa088de83c",
+            "125374285d70d7b3783f18763f6464704b1120dac58447ec9dd7f4fa088de83c",
+            null
+           ],
+           "home.js":[
+            "506fb8b6248667e9f76236720fcdeaec905d482b8d1d96932314b4bee6afd709",
+            "81da283c318bd81d01174297d862f06237d079c2ceb4e7a6bfad8f28acfb1301",
+            "QlNESUZGNDCFAAAAAAAAAC4AAAAAAAAAWlkAAAAAAABCWmg5MUFZJlNZ4S5DQgAAXH/sf1pehAACAUACCgogQoEKEgAiABAAJBEIIABIhQ0AADT0ahpkABqZQaAAAAANPUejqcSSJOupuadzV5LxwUSkPogBDD+MBEAHlm2/cICA368YxHEWoKRDCd4NLBggSiIXmDFhGQIyCvxdyRThQkOEuQ0IQlpoOTFBWSZTWW87UFUAACzAEMAAAIAACCAAMMwFKaaKbCU8XckU4UJBvO1BVEJaaDkxQVkmU1kmhp+oAAAAjYAgAAAAgqFAACAAMQwBAH6plEDxdyRThQkCaGn6gA=="
+           ],
+           "icon-192.png":[
+            "ec9f52c5a0bd716170490b364be5614c4df17ad3c7d63e487a00d7e66fec4192",
+            "ec9f52c5a0bd716170490b364be5614c4df17ad3c7d63e487a00d7e66fec4192",
+            null
+           ],
+           "index.html":[
+            "21cec55e660e7a924ebe69f0075e1a1b5c568425dcf94d72f05c830dbb097e10",
+            "0b9f130a55727fc72337c539eeddbbaffe67d241f0d6b3c47337004f30dfcec9",
+            "QlNESUZGNDDqAQAAAAAAAFMAAAAAAAAAqWcAAAAAAABCWmg5MUFZJlNZcUBnWgACmP/////////duwuTnGIgAhBK8kIjwogFgAAkQSRhlAqfQIgwAXSw0Iqn+mpTbUn6iGPVGJvSgwTTajR6J6mgAABoAYgBjSYaahx6TNTJphGgGiHoGQNAAjRgIxMAAAJgjJoGmUUZI0yAAAAAABoAANAAANGnqADQM+LIjzYJKgotdBbEpJoBhhXrSGZ6B7HyilJjrWCIjpDwMfsRmR5AhjFCfCKalulMkr6jT/SEE1Vcc2JMZC5FVQyzviMRSgljHaNCWSdcDxTaIrqlbSLovmp5AY4oZUqcFLKlizrQc0aaG6seCgUY+3ExUujTkBxgKJCIZhQ6SZxxJr4wJbVVMFnL3KpYikCI5F8wGktggcAIEfDKwM4BgGYCdt2LcepyQmBgAPxJgGEvXq/jnU2SIAwAbhXaNzvnPEvjC0yKU6spb82hIexaDy/UHPamYODizkWQQc4sA1S5wLyEF5/v91f0+PCIReJwoFkXoFKegi6IuLl7ppcT4ooA4xyERdUiaYWijR/R9CYox9z9DDPhkbedKTeNcXwFxOOMX2773U/Czd5UrA4hh1aGIOmeIAwPGEJAMZJiQSt0BmJAJcjILyCAQQSSkyJJRZM4TVJLyP8XckU4UJBxQGdaQlpoOTFBWSZTWRa0PEoAADLkNcAJGQCQAAACAAIAIAQAIAsgAFCmAAmgiUgaG1PUoxEOICFRQcy+QBGZwmYiDq+q3S6wCDcv8XckU4UJAWtDxKBCWmg5MUFZJlNZaXvPhgABfx+yUAf/x4jGVAA//9/wbq/28ACAMAGNbUIRpFPSHqGgADQNADRoD1GQAAGiBoSephTIBptIAAA0D1NGIP1IJTSKaMieSYTEyYjI0NBoNBppoACLHWtCTQhV02GHXmkjJ5+gunhHPqXFK+5wGwnrY1lAgApNy4sTuY+fRdasjKYDSsPMoYDfdPPMU4klhGeEIOkrRqJOEsQdFQoTFbfebKGaEpltURSPKZBswZjc+StT/BlXnl2qmQCWkeFsgyzuwBsXEowS0BGFF6yDxRvORhq9GcnGY1OyDJbhiw4LUwzCvO4KWcKLdpiMR7SmC5ygLBEEQp1rYOaocmW/U4RpsewbrVJjwXJuG65GKMLTDCURmF35M20RpSLVPRZ4HDXB2y0ngjDo08dXDtutw9E1n1kv3yczUNBbvZxXWJ/J2dAcSNdSsEpGnDYZ+WUTWTGcE2KlO3NYeEgnvNvKJMVe2zYmuTClcqz22pkZEV4W6lMgUSlI2Ry3K8CpKXuT+ZgoVC1Jga+mGIIBC3HedcwlhhkvqVp/qx8zP9jzTaFBZSCak0uoYL2u9r4HfenROuUHQmVc4sSlYQxZqLC99BycP8XckU4UJBpe8+GA"
+           ],
+           "lang.js":[
+            "5359d3c5086d597344dfa58c7d612799ea60e4a4c557122750a2666376c3ef16",
+            "bbc4362f03524ca29d0d1589e1d42fdcdee9d0c6f86fe6f337bbd5ea23ccac82",
+            "QlNESUZGNDCgAAAAAAAAAC8AAAAAAAAAGFwAAAAAAABCWmg5MUFZJlNZWNZ5/QAAe3/e/z3MABBAAFQCVICEQOkUQACAARgEADAQ0AAAAiAAYGmlEBoGg00PSHqeUemp6mEMAaaGjRiMgGgA0Mbxt5VcIM9Mb0qe1x7v9yfXzrBUlvVZlYoKsbbTLwiIABRCEXRujTf9l21hEDrsMdOFGYIgvWIxmnnUjFUUFCQQVKBQSCQSg/i7kinChILGs8/oQlpoOTFBWSZTWS+qeDsAAC5AgMAAQAAACCAAMMwJqmmoW1IXi7kinChIF9U8HYBCWmg5F3JFOFCQAAAAAA=="
+           ],
+           "life.js":[
+            "912375159dbffec5a5e694c171473ad5751d3c37f26ccb0b2078fd6354a5a800",
+            "830b3c69782635135e6d50923334bdb111b14f4b6afb064c04d573f1575b03a9",
+            "QlNESUZGNDCJAAAAAAAAAC4AAAAAAAAAFEUAAAAAAABCWmg5MUFZJlNZAfhkEQAAD//f/Jx4wIAIAAICAEIEhISFAAgQAAYAIAhAIAAAgAAIIABIgk0AaaNAZog00BpqIAaAGgAaNCQ1eZtN57cwS9+F7CZkydLZkEEXU6iIAAn46MJdrxlMPHKCI71/zYURCSC+cLJLSFEAEPIWbSPxdyRThQkAH4ZBEEJaaDkxQVkmU1k7nCGOAAAiwgDAAAIAAAggADDMBSmmkNhQ8XckU4UJA7nCGOBCWmg5F3JFOFCQAAAAAA=="
+           ],
+           "opening.css":[
+            "b0c2ed252d00d9b1842629c47a47b9142696ff66d1ab630a8e2d0f09c2aa1931",
+            null,
+            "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"
+           ],
+           "por/esther.webp":[
+            "df1b3a9d41d22f3b68d166f2b078beaed0e0b2f36f5ff435c77160fa807490a3",
+            "df1b3a9d41d22f3b68d166f2b078beaed0e0b2f36f5ff435c77160fa807490a3",
+            null
+           ],
+           "por/maya.webp":[
+            "381ea9ed82cbe322deb2c402597ab96d8fcd4e606898e9386ebed93d8d479b92",
+            "381ea9ed82cbe322deb2c402597ab96d8fcd4e606898e9386ebed93d8d479b92",
+            null
+           ],
+           "por/rachel.webp":[
+            "32d7d767a80fd3416d12f042d7149b6142f8307289eda69cbf78521e471f8753",
+            "32d7d767a80fd3416d12f042d7149b6142f8307289eda69cbf78521e471f8753",
+            null
+           ],
+           "por/roni.webp":[
+            "447a3111639477f8293b52b12e9fd20a8ee9d4fa90194a21a5bf5ca7002f06c8",
+            "447a3111639477f8293b52b12e9fd20a8ee9d4fa90194a21a5bf5ca7002f06c8",
+            null
+           ],
+           "por/shimoni.webp":[
+            "fa05720129b68f30d7c6d6482643b1905653a169795a4bf70b36b468917f4fdd",
+            "fa05720129b68f30d7c6d6482643b1905653a169795a4bf70b36b468917f4fdd",
+            null
+           ],
+           "rescue.js":[
+            "ac9c919f2eaf9d332d9e1623804c2892791f8aae6dabf1a2b542beb1ec2e368e",
+            "bc24ce72a4be71ee38b3fe3626d1453e61e7bfb4628d43298e674f231181d695",
+            "QlNESUZGNDC9AAAAAAAAAC8AAAAAAAAARyEBAAAAAABCWmg5MUFZJlNZh2u3+AAAlf/3/voegSjOhgCIFBCEBcQwAAAQKipwAQDIAAwBAQAAoABkNSZQybSPUAB6TQ0bKZ6kDTJkYNNJCGQNA0DRoZBpoA0ZMh3eLIpui44V8CbI2hiWFLJK2effCRwtDgXHyvIPzJjz0zpP+yla0wMAYIoVBBT5q9JfFThgDeLNyl0nsttrUkAGirVKLS0qBXLD+QVVuMAJQEoQQCWlQaGKSGED+LuSKcKEhDtdv8BCWmg5MUFZJlNZgisEzQAAkUEAwAACAAAIIAAwzAUppkI2KEeLuSKcKEhBFYJmgEJaaDkXckU4UJAAAAAA"
+           ],
+           "rq/bowl.webp":[
+            "636c55dcbbbc1c24f031c2be20104acaa69d59336915061d93712da95945c70c",
+            "636c55dcbbbc1c24f031c2be20104acaa69d59336915061d93712da95945c70c",
+            null
+           ],
+           "rq/kit-black-calm.webp":[
+            "7574afb0fca4f411e42e1f47378bee1a4957647a9fd62a516ad5c7535e0c45eb",
+            "7574afb0fca4f411e42e1f47378bee1a4957647a9fd62a516ad5c7535e0c45eb",
+            null
+           ],
+           "rq/kit-black-scared.webp":[
+            "1c83e3e0294ee9ecacba17a41e3299165b58ad884685dd7c1bc1f475c4464bb2",
+            "1c83e3e0294ee9ecacba17a41e3299165b58ad884685dd7c1bc1f475c4464bb2",
+            null
+           ],
+           "rq/kit-black-wary.webp":[
+            "a9bc019a16d02cad327b8cb32adc84765b1f3ccff87c56c4bff515883f84a041",
+            "a9bc019a16d02cad327b8cb32adc84765b1f3ccff87c56c4bff515883f84a041",
+            null
+           ],
+           "rq/kit-ginger-calm.webp":[
+            "adc57feeb17d938ef9c1fc2a9c258f5486648a80660b82ac7c2b36e4e0098e25",
+            "adc57feeb17d938ef9c1fc2a9c258f5486648a80660b82ac7c2b36e4e0098e25",
+            null
+           ],
+           "rq/kit-ginger-scared.webp":[
+            "43726cfc195648f09c062d6e6717a38ece36192da3c439a001706c76d13c013e",
+            "43726cfc195648f09c062d6e6717a38ece36192da3c439a001706c76d13c013e",
+            null
+           ],
+           "rq/kit-ginger-wary.webp":[
+            "4a5c3f1d87d95a5a5916f330d3139912b56ef886f6817eac8dc25805a9a26189",
+            "4a5c3f1d87d95a5a5916f330d3139912b56ef886f6817eac8dc25805a9a26189",
+            null
+           ],
+           "rq/kit-grey-calm.webp":[
+            "15bab143f8181157f291590497f4181300915d715e742229e1d2f5c65d4eeeb7",
+            "15bab143f8181157f291590497f4181300915d715e742229e1d2f5c65d4eeeb7",
+            null
+           ],
+           "rq/kit-grey-scared.webp":[
+            "a83d7bf5dc14f5d1c1ad61bd44b2f802da430aa68b75562e000f92e4c88a2e32",
+            "a83d7bf5dc14f5d1c1ad61bd44b2f802da430aa68b75562e000f92e4c88a2e32",
+            null
+           ],
+           "rq/kit-grey-wary.webp":[
+            "db874b01396be23fab7404b234c44c479a380866193986084dd1a7fcbfbb6e66",
+            "db874b01396be23fab7404b234c44c479a380866193986084dd1a7fcbfbb6e66",
+            null
+           ],
+           "rq/kit-tabby-calm.webp":[
+            "7265a5973f7cecaaaeb706418f4b1d2fdb55eb3f072533e4117f0492fc6e37ed",
+            "7265a5973f7cecaaaeb706418f4b1d2fdb55eb3f072533e4117f0492fc6e37ed",
+            null
+           ],
+           "rq/kit-tabby-scared.webp":[
+            "d3944aad805401f63d851c4b142df391d6b1c71a5f58462fe7e4fc51f790d58e",
+            "d3944aad805401f63d851c4b142df391d6b1c71a5f58462fe7e4fc51f790d58e",
+            null
+           ],
+           "rq/kit-tabby-wary.webp":[
+            "f836f220279c15936496a64587519123e628113d9d5dc4de894fa6afea2dc1b8",
+            "f836f220279c15936496a64587519123e628113d9d5dc4de894fa6afea2dc1b8",
+            null
+           ],
+           "rq/kit-white-calm.webp":[
+            "f4341745a586bd5e071bd5dc32af7e7b94c393112ede03f1deefcff0b0082635",
+            "f4341745a586bd5e071bd5dc32af7e7b94c393112ede03f1deefcff0b0082635",
+            null
+           ],
+           "rq/kit-white-scared.webp":[
+            "90cbb20ac944dbac0d9ef5cb993b25f3bfad3e08aa2f2bc48473c6d4d3b9dd86",
+            "90cbb20ac944dbac0d9ef5cb993b25f3bfad3e08aa2f2bc48473c6d4d3b9dd86",
+            null
+           ],
+           "rq/kit-white-wary.webp":[
+            "80a47bbf1daebf51d5e3fb8742b0e07c50d52a4558bdadd2f746fdbe9e543ab4",
+            "80a47bbf1daebf51d5e3fb8742b0e07c50d52a4558bdadd2f746fdbe9e543ab4",
+            null
+           ],
+           "script.js":[
+            "4cbfc28a6e390390004d6d49e0b4681e7d56bceb4fdc66ea09f9b2bdc9d635a5",
+            "589f623c73c7e293a7ecc24f0df0ed7388f6f38d4456951a9a47a8a5f4d4574f",
+            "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"
+           ],
+           "snd/CREDITS.txt":[
+            "6f52e2e806286fbb4d8d67789cd1722fa200cead84f41189d462351dd62a90b3",
+            "6f52e2e806286fbb4d8d67789cd1722fa200cead84f41189d462351dd62a90b3",
+            null
+           ],
+           "snd/meow1.mp3":[
+            "54314bb6821b1297d3059edf5c3d2d6f334b03776c2a67351144071a3a84f76c",
+            "54314bb6821b1297d3059edf5c3d2d6f334b03776c2a67351144071a3a84f76c",
+            null
+           ],
+           "snd/meow2.mp3":[
+            "18fb0293a43ec2f345b934cf3e257df6c52c34c594ba1c1bfa02bc36117f2a49",
+            "18fb0293a43ec2f345b934cf3e257df6c52c34c594ba1c1bfa02bc36117f2a49",
+            null
+           ],
+           "snd/meow3.mp3":[
+            "11a03de8f92dd5753a818b8f95e667746928a6a5373108e168d9852a4a7e6ad9",
+            "11a03de8f92dd5753a818b8f95e667746928a6a5373108e168d9852a4a7e6ad9",
+            null
+           ],
+           "snd/meow4.mp3":[
+            "c98ef9d81a55805114f82339f848efa881c1b02aa59f4f23ba8105f25b8c179b",
+            "c98ef9d81a55805114f82339f848efa881c1b02aa59f4f23ba8105f25b8c179b",
+            null
+           ],
+           "styles.css":[
+            "b48e49491fd07accb6685c6808b0208961103c7ab696a6d855b553603fc9ff53",
+            "f8473414b5900a68c27b36d42c81e7e298865fc0ebec32b7157f7f2b89e7f262",
+            "QlNESUZGNDCRAAAAAAAAAC4AAAAAAAAA76cAAAAAAABCWmg5MUFZJlNZ4gCUDQAAa3///5iyA0QJBIAAE4gQwkCgAAIgAQAACABBCAAAgCIAAAggAGhWkaAAAY0mRkAA1NEAAAA0AGmmlp5W6YtW1goU5UU7CrTek6CqETGEVO9jWAABA+15fIAC1dM7UzzALgAA4IM+Yi0OjUgDpShAIkHOYjAjAfi7kinChIcQBKBoQlpoOTFBWSZTWVDkGMoAAFRAIMAACAAACCAAMMwFKaYSbESeLuSKcKEgocgxlEJaaDkXckU4UJAAAAAA"
+           ],
+           "town.js":[
+            "0edbde1e248d174ca966b673283055ca4fde053a3d12a1740ce9695bea5baa22",
+            "e7c16170dd60dc9b55012018cab35acf30e29d024072589be09c0cc68625f0d1",
+            "QlNESUZGNDB8AAAAAAAAAC8AAAAAAAAAtdcAAAAAAABCWmg5MUFZJlNZ+L41SAAASH3bfZsVBBQ0ogEAhECAAgAAgCEAMAAALAgBIABIiTRkBoGjTI8o9JoBpqQAAAAB6TRRwc3kpS34IRwyFs73UKJcH7IAAQEZJOKQBHx93e+LQIrWQBqrg4gOIdEwkgkEFPxdyRThQkPi+NUgQlpoOTFBWSZTWWAcA7IAAGxAQMAAACAACCAAMMwFKaYUtiKXi7kinChIMA4B2QBCWmg5F3JFOFCQAAAAAA=="
+           ],
+           "vet.js":[
+            "35d0344e06fbee90cb5bce1c590f88d81ad7869f0a6ae1e6892c7eea41f0635c",
+            "1bcd4f380d51d8ae76254cee69614a556387143cd1d3f91b5ab0133f58eb526a",
+            "QlNESUZGNDC0AAAAAAAAAC8AAAAAAAAA/coAAAAAAABCWmg5MUFZJlNZpKcyvwAAin///vqzAMLIcQQCASATQAOSAgGhCAIIgQBhCAAARAQAEQAgAGQ0qbIj1AAMjJo9MKDTEGTGoNTKmQYjIYBMRgIaYJoMHbEuWORjDcpJlY5p2/F9/HWieWFXaNMvR9KcR2nVhQIHkLtqfYQBEBRDpN7RSYAFTdY9d6iq+217rHV5wRB2Av0F953JDMm+pmEAiBEACBmaAZIA0F3JFOFCQpKcyvxCWmg5MUFZJlNZANIVWwAAZcAEwAAEAAAIIAAwzAUppqRbBReLuSKcKEgAaQqtgEJaaDkXckU4UJAAAAAA"
+           ],
+           "vo/esther-01.mp3":[
+            "24b449eb7e1122cd3f789e308cf3d0432770a3ca736d8747f5f3783171d629b9",
+            "24b449eb7e1122cd3f789e308cf3d0432770a3ca736d8747f5f3783171d629b9",
+            null
+           ],
+           "vo/esther-01f.mp3":[
+            "3537ecc4f08c3b21e0dc9de7e33820aa1178437a0709caa2dd85b4bf70a09cdd",
+            "3537ecc4f08c3b21e0dc9de7e33820aa1178437a0709caa2dd85b4bf70a09cdd",
+            null
+           ],
+           "vo/esther-01m.mp3":[
+            "f81df5d9ea399fa49e99b40523cc08e640e6657b163bbb9b4dd09d8e66e17ca3",
+            "f81df5d9ea399fa49e99b40523cc08e640e6657b163bbb9b4dd09d8e66e17ca3",
+            null
+           ],
+           "vo/esther-06.mp3":[
+            "12599a9dee1595b757c99c121f10944e296549d948d2fb235f32fb0766e24d45",
+            "12599a9dee1595b757c99c121f10944e296549d948d2fb235f32fb0766e24d45",
+            null
+           ],
+           "vo/esther-07.mp3":[
+            "01d923a6b655352d28ad8753ca4f05c89806449b05fd65f75139892e60b4c4fe",
+            "01d923a6b655352d28ad8753ca4f05c89806449b05fd65f75139892e60b4c4fe",
+            null
+           ],
+           "vo/esther-08.mp3":[
+            "671f33b56d20c2c94e299e4e0e9cb67403116f18e731956c2704663887670105",
+            "671f33b56d20c2c94e299e4e0e9cb67403116f18e731956c2704663887670105",
+            null
+           ],
+           "vo/esther-09f.mp3":[
+            "8d2311d7c272308c66a7b5df95999a8a94f57d417e0f25a66857b9a878b5aed6",
+            "8d2311d7c272308c66a7b5df95999a8a94f57d417e0f25a66857b9a878b5aed6",
+            null
+           ],
+           "vo/esther-09m.mp3":[
+            "bfc586f5fea1e0b69d498cf0bd10febc1d6182fdd7988713ce18ea8d478ace78",
+            "bfc586f5fea1e0b69d498cf0bd10febc1d6182fdd7988713ce18ea8d478ace78",
+            null
+           ],
+           "vo/esther-11.mp3":[
+            "dbdbc95fe3cad0105dfa16af80c69230c3098ce1c8e1bcb2f08b673100abad62",
+            "dbdbc95fe3cad0105dfa16af80c69230c3098ce1c8e1bcb2f08b673100abad62",
+            null
+           ],
+           "vo/esther-12.mp3":[
+            "f7ecc0c2ac3cfea726fce4fe14857413f683891f0fd192c36a06eef7dc6d9c27",
+            "f7ecc0c2ac3cfea726fce4fe14857413f683891f0fd192c36a06eef7dc6d9c27",
+            null
+           ],
+           "vo/esther-13.mp3":[
+            "0a0747e480df5f73d9e89bd35e81f257af3107507439ebb912a8484900974ed1",
+            "0a0747e480df5f73d9e89bd35e81f257af3107507439ebb912a8484900974ed1",
+            null
+           ],
+           "vo/esther-14.mp3":[
+            "688ba0dd83fa54df82b4c2c7f5b5e0e472b96f500b1b3a36cd4bde41c9f966ce",
+            "688ba0dd83fa54df82b4c2c7f5b5e0e472b96f500b1b3a36cd4bde41c9f966ce",
+            null
+           ],
+           "vo/index.json":[
+            "50b632c9adc53a54d4e81b2c70aa9ce046c97bdeea999ce0dec5f4143ae4efb8",
+            "50b632c9adc53a54d4e81b2c70aa9ce046c97bdeea999ce0dec5f4143ae4efb8",
+            null
+           ],
+           "vo/maya-01.mp3":[
+            "d8bcf78cbe20243961c482ba47b3c81f2e9767ddf8ac724d01ff3092056b1558",
+            "d8bcf78cbe20243961c482ba47b3c81f2e9767ddf8ac724d01ff3092056b1558",
+            null
+           ],
+           "vo/maya-02.mp3":[
+            "e5913bad5e10d295b3802c70462b5aeb8d6907920dc8c95a1c3296e4bdf593cc",
+            "e5913bad5e10d295b3802c70462b5aeb8d6907920dc8c95a1c3296e4bdf593cc",
+            null
+           ],
+           "vo/maya-03.mp3":[
+            "3ec7a944baefd66c5baf3e1e41b30f8a0f96754ae50f664fc9e8f68088f59e33",
+            "3ec7a944baefd66c5baf3e1e41b30f8a0f96754ae50f664fc9e8f68088f59e33",
+            null
+           ],
+           "vo/maya-04.mp3":[
+            "ed8b6c55b387a3807c843562d536afbd6375812353c2e031dc654f3d6a281385",
+            "ed8b6c55b387a3807c843562d536afbd6375812353c2e031dc654f3d6a281385",
+            null
+           ],
+           "vo/maya-05.mp3":[
+            "e775fc4df6212f0912b3b5c2878e0b451e722cd787cac2e70666d90bac24b58e",
+            "e775fc4df6212f0912b3b5c2878e0b451e722cd787cac2e70666d90bac24b58e",
+            null
+           ],
+           "vo/maya-06.mp3":[
+            "859d2ae0e88a7074f703b303af82f3ec16ab08844027463bfa9197edda2dcc52",
+            "859d2ae0e88a7074f703b303af82f3ec16ab08844027463bfa9197edda2dcc52",
+            null
+           ],
+           "vo/maya-07.mp3":[
+            "e894bd327e36452348d41f6a29fae0e7b44a6b533149622d1d6b924d2ec1f13b",
+            "e894bd327e36452348d41f6a29fae0e7b44a6b533149622d1d6b924d2ec1f13b",
+            null
+           ],
+           "vo/maya-08.mp3":[
+            "2309935cfeabca063ff209c924ba22dac8f30408ddc38de33716660cc0c50a64",
+            "2309935cfeabca063ff209c924ba22dac8f30408ddc38de33716660cc0c50a64",
+            null
+           ],
+           "vo/maya-09.mp3":[
+            "ca7055ff41ba1632e132e819e119547befc391bcd8eddf638973ffdf6423d026",
+            "ca7055ff41ba1632e132e819e119547befc391bcd8eddf638973ffdf6423d026",
+            null
+           ],
+           "vo/maya-10.mp3":[
+            "3b174093aceaf618496faed4447d12bb55e505f1aa37c0b89c1d17cee5ba4559",
+            "3b174093aceaf618496faed4447d12bb55e505f1aa37c0b89c1d17cee5ba4559",
+            null
+           ],
+           "vo/maya-11.mp3":[
+            "dd2eec8f741ce048410a50169f8b767cba33c59f924820ed9410ca9e6e091e31",
+            "dd2eec8f741ce048410a50169f8b767cba33c59f924820ed9410ca9e6e091e31",
+            null
+           ],
+           "vo/maya-12.mp3":[
+            "f2db77c2e8df4090e8eafe3781e914475dd93f1969cfcd6865f438573baf4743",
+            "f2db77c2e8df4090e8eafe3781e914475dd93f1969cfcd6865f438573baf4743",
+            null
+           ],
+           "vo/maya-13.mp3":[
+            "2ec07c85659080fd1b4d3f4acc5a76ae43050a3888da062e2b1f67ca9cb4f89e",
+            "2ec07c85659080fd1b4d3f4acc5a76ae43050a3888da062e2b1f67ca9cb4f89e",
+            null
+           ],
+           "vo/maya-14.mp3":[
+            "4234f82a01802dd78d58110b08e9315e13512841448853fb92cac079fdbb3f45",
+            "4234f82a01802dd78d58110b08e9315e13512841448853fb92cac079fdbb3f45",
+            null
+           ],
+           "vo/maya-15.mp3":[
+            "93d6a9e67046bb1973d309b114b5088b4ed2ae3c92edfc88065cb332960d14fd",
+            "93d6a9e67046bb1973d309b114b5088b4ed2ae3c92edfc88065cb332960d14fd",
+            null
+           ],
+           "vo/maya-16.mp3":[
+            "dbba2841909043f0f38385ab2dc6d412374b679fb2a72cd80bcbc1a58a642041",
+            "dbba2841909043f0f38385ab2dc6d412374b679fb2a72cd80bcbc1a58a642041",
+            null
+           ],
+           "vo/rachel-13.mp3":[
+            "bff19c00a3a0bc5459a7ad4303dd4ff7a2b31f9667466a4bfbee0b6c888adb6c",
+            "bff19c00a3a0bc5459a7ad4303dd4ff7a2b31f9667466a4bfbee0b6c888adb6c",
+            null
+           ],
+           "vo/rachel-14.mp3":[
+            "3a2b5cab3b63a07353715f533953981e0e1e68feef626c6b3432bcd922426416",
+            "3a2b5cab3b63a07353715f533953981e0e1e68feef626c6b3432bcd922426416",
+            null
+           ],
+           "vo/rachel-15.mp3":[
+            "7e3b77fbc96233bfbfad335804a0ebd60eda0c520de6c3b26e09cc7025a0d7ef",
+            "7e3b77fbc96233bfbfad335804a0ebd60eda0c520de6c3b26e09cc7025a0d7ef",
+            null
+           ],
+           "vo/rachel-16.mp3":[
+            "5d3af56a68259de35411fd7223b092b6145b01740b697e8ac726d33bcfd571c7",
+            "5d3af56a68259de35411fd7223b092b6145b01740b697e8ac726d33bcfd571c7",
+            null
+           ],
+           "vo/rachel-17.mp3":[
+            "c454aa867f9a28e439fd00cae6e920dbe5af3191bcb229e0d096766e12cbcc74",
+            "c454aa867f9a28e439fd00cae6e920dbe5af3191bcb229e0d096766e12cbcc74",
+            null
+           ],
+           "vo/rachel-l1.mp3":[
+            "5a3d1386f7cb0463a7bbe604ffacbd41282219e6fc84a61e481576b92a4c6b44",
+            "5a3d1386f7cb0463a7bbe604ffacbd41282219e6fc84a61e481576b92a4c6b44",
+            null
+           ],
+           "vo/rachel-l2.mp3":[
+            "353437b0fc996a7a3d10f92772362d1161308910da1253edc2716483f158ae07",
+            "353437b0fc996a7a3d10f92772362d1161308910da1253edc2716483f158ae07",
+            null
+           ],
+           "vo/rachel-l3.mp3":[
+            "3f859d66ff64eb61a4baa6fffe0b0552a2c422e708b788787793d2d8e53a5ce9",
+            "3f859d66ff64eb61a4baa6fffe0b0552a2c422e708b788787793d2d8e53a5ce9",
+            null
+           ],
+           "vo/roni-01.mp3":[
+            "c0e89c9137ba2e89a869fe7a565e5b06bd7a62a2678730db87df9d426f5294b7",
+            "c0e89c9137ba2e89a869fe7a565e5b06bd7a62a2678730db87df9d426f5294b7",
+            null
+           ],
+           "vo/roni-02.mp3":[
+            "ac11a6a5232f047aca3b76144c5a78a292fd9cddc7e667106d14dd29685cfed6",
+            "ac11a6a5232f047aca3b76144c5a78a292fd9cddc7e667106d14dd29685cfed6",
+            null
+           ],
+           "vo/roni-03.mp3":[
+            "e64f2869fe6ec86c32aede9519ea88ffb4503c2bf5eb494c31bbc053e4681352",
+            "e64f2869fe6ec86c32aede9519ea88ffb4503c2bf5eb494c31bbc053e4681352",
+            null
+           ],
+           "vo/roni-04.mp3":[
+            "3a2ba7b44bf96412c7758720b5eb70bb6e9c5a6d7dbefe3ccd86b2d6b63d1304",
+            "3a2ba7b44bf96412c7758720b5eb70bb6e9c5a6d7dbefe3ccd86b2d6b63d1304",
+            null
+           ],
+           "vo/roni-05.mp3":[
+            "a99be6b3d688e80afc68800f8f63fdc84eb77b433f55ac94cfd9e906007c5611",
+            "a99be6b3d688e80afc68800f8f63fdc84eb77b433f55ac94cfd9e906007c5611",
+            null
+           ],
+           "vo/roni-06.mp3":[
+            "495b8981dda6625dc4321ed4a57437f0d09bec88fba120e3dab75e420bc9e0c1",
+            "495b8981dda6625dc4321ed4a57437f0d09bec88fba120e3dab75e420bc9e0c1",
+            null
+           ],
+           "vo/roni-07.mp3":[
+            "264607eaaa9fe9db9cccdd5d3f6e26b101d132752887b249c19f585833b2bd45",
+            "264607eaaa9fe9db9cccdd5d3f6e26b101d132752887b249c19f585833b2bd45",
+            null
+           ],
+           "vo/roni-08.mp3":[
+            "c33b218f814184e18917158311a67e03e7f93e2bac91c370e73399989ac0a5bf",
+            "c33b218f814184e18917158311a67e03e7f93e2bac91c370e73399989ac0a5bf",
+            null
+           ],
+           "vo/roni-09.mp3":[
+            "f1c096b56fa1df52eb9646822996d1d40bd3cab67dd56254dd9b5414c9f883ba",
+            "f1c096b56fa1df52eb9646822996d1d40bd3cab67dd56254dd9b5414c9f883ba",
+            null
+           ],
+           "vo/roni-10.mp3":[
+            "942c0c733e04d0586a7d987f781cc2890c54ee241e8d4c53c0aa5734f5cd6bae",
+            "942c0c733e04d0586a7d987f781cc2890c54ee241e8d4c53c0aa5734f5cd6bae",
+            null
+           ],
+           "vo/roni-11.mp3":[
+            "0e4b56699316175d58ad1d0c17c81fced1ed4952a5ad05443010bd8befc6122d",
+            "0e4b56699316175d58ad1d0c17c81fced1ed4952a5ad05443010bd8befc6122d",
+            null
+           ],
+           "vo/roni-12.mp3":[
+            "5ac1cef4f3eba1d480cfa6d1e62a5c4d8ca54eebb2abaffb9357e4f7523248cb",
+            "5ac1cef4f3eba1d480cfa6d1e62a5c4d8ca54eebb2abaffb9357e4f7523248cb",
+            null
+           ],
+           "vo/roni-13.mp3":[
+            "1b50dc11704eb6ae7d17e99026a169dc3b68785bc9652dfb0e0d2440660130bb",
+            "1b50dc11704eb6ae7d17e99026a169dc3b68785bc9652dfb0e0d2440660130bb",
+            null
+           ],
+           "vo/roni-14.mp3":[
+            "9f3b3c8f6023701e075c859fdf988d44fbcee49dab968c73b2384687b3c05e97",
+            "9f3b3c8f6023701e075c859fdf988d44fbcee49dab968c73b2384687b3c05e97",
+            null
+           ],
+           "vo/roni-15.mp3":[
+            "5fd9b9005f4f7c586b5d5504e713e699b2910de5e2a878a541736633e1a2aab3",
+            "5fd9b9005f4f7c586b5d5504e713e699b2910de5e2a878a541736633e1a2aab3",
+            null
+           ],
+           "vo/roni-16.mp3":[
+            "ebac54120843d65e22ba63f7c7cc05bf57cfda63ad735603eb66c2c425002dd6",
+            "ebac54120843d65e22ba63f7c7cc05bf57cfda63ad735603eb66c2c425002dd6",
+            null
+           ],
+           "vo/shimoni-01.mp3":[
+            "c34a0f0b05fa901035f2275705d2bcd715df6eded182adf65160e991808b34b4",
+            "c34a0f0b05fa901035f2275705d2bcd715df6eded182adf65160e991808b34b4",
+            null
+           ],
+           "vo/shimoni-02.mp3":[
+            "914ea49b2e7b2c8762bd54c829f218f70d90aa46d42bd380d921b21f9a3613b2",
+            "914ea49b2e7b2c8762bd54c829f218f70d90aa46d42bd380d921b21f9a3613b2",
+            null
+           ],
+           "vo/shimoni-03.mp3":[
+            "dddbf0eb13f026d3ea72133e73a7576d5d70758a33e939a923dedba5dbeb9e86",
+            "dddbf0eb13f026d3ea72133e73a7576d5d70758a33e939a923dedba5dbeb9e86",
+            null
+           ],
+           "vo/shimoni-04.mp3":[
+            "e9d0a1feb7b43b5904ca5e7396262f0a6a8ec33966a8f64b98ee931634d341bd",
+            "e9d0a1feb7b43b5904ca5e7396262f0a6a8ec33966a8f64b98ee931634d341bd",
+            null
+           ],
+           "vo/shimoni-05.mp3":[
+            "4e7a2c2ba771d01d8d1f0a653a0fccc31a29afe1aa8bbb2b824d0420ac64eda8",
+            "4e7a2c2ba771d01d8d1f0a653a0fccc31a29afe1aa8bbb2b824d0420ac64eda8",
+            null
+           ],
+           "vo/shimoni-06.mp3":[
+            "a7e733fced61718ac831e81f8f2cfcd2ce3235865c7a681e8338bd0fc87d5137",
+            "a7e733fced61718ac831e81f8f2cfcd2ce3235865c7a681e8338bd0fc87d5137",
+            null
+           ],
+           "vo/shimoni-07.mp3":[
+            "6c7ef4c74786dd38ee652d96b889cfdbb8e0ec1d5fc59ad343463aead495142d",
+            "6c7ef4c74786dd38ee652d96b889cfdbb8e0ec1d5fc59ad343463aead495142d",
+            null
+           ],
+           "vo/shimoni-08.mp3":[
+            "5169c1a0b841e0db144d6b79558a59f8eb31f94b6e46ba257074e90e84dbb796",
+            "5169c1a0b841e0db144d6b79558a59f8eb31f94b6e46ba257074e90e84dbb796",
+            null
+           ],
+           "vo/shimoni-09.mp3":[
+            "538f687f91e7d6ca83f102863c91403f1993ff07043dd553cdd2e65e3c6bb2dd",
+            "538f687f91e7d6ca83f102863c91403f1993ff07043dd553cdd2e65e3c6bb2dd",
+            null
+           ],
+           "vo/shimoni-10.mp3":[
+            "c4b93663489b3cb9d808d80026b3df883ea45956238d5f8baa71220d4a10cc0e",
+            "c4b93663489b3cb9d808d80026b3df883ea45956238d5f8baa71220d4a10cc0e",
+            null
+           ],
+           "vo/shimoni-11.mp3":[
+            "657b403e7ce5f29ba6d38cda288b3d07d4fd70cd9fb0cea53bbc988827587769",
+            "657b403e7ce5f29ba6d38cda288b3d07d4fd70cd9fb0cea53bbc988827587769",
+            null
+           ]
+          }
+          CAT_MANIFEST
+          cat > /tmp/assemble.py <<'CAT_PY'
+          import base64,bz2,concurrent.futures,hashlib,json,struct,urllib.request
+          from pathlib import Path
+          from urllib.parse import quote
+          from time import sleep
+          HASH=lambda b:hashlib.sha256(b).hexdigest()
+          BASE='https://cat-town-alon.sites.tab.bot/'
+          
+          def patch(old, raw):
+           def integer(data):return (int.from_bytes(data,'little') & ((1<<63)-1)) * (-1 if data[-1]&128 else 1)
+           assert raw[:8]==b'BSDIFF40'
+           c,d,n=(integer(raw[i:i+8]) for i in (8,16,24)); out=[]; old_pos=new_pos=delta_pos=extra_pos=0
+           control=bz2.decompress(raw[32:32+c]);delta=bz2.decompress(raw[32+c:32+c+d]);extra=bz2.decompress(raw[32+c+d:]); assert len(control)%24==0
+           for i in range(0,len(control),24):
+            x,y,z=(integer(control[i+j:i+j+8]) for j in (0,8,16)); assert min(x,y)>=0 and new_pos+x+y<=n
+            out.append(bytes((delta[delta_pos+j]+(old[old_pos+j] if 0<=old_pos+j<len(old) else 0))%256 for j in range(x)))
+            out.append(extra[extra_pos:extra_pos+y]);old_pos+=x+z;delta_pos+=x;extra_pos+=y;new_pos+=x+y
+           result=b''.join(out);assert len(result)==n;return result
+          
+          def fetch(name,expected):
+           for attempt in range(3):
+            try:
+             with urllib.request.urlopen(urllib.request.Request(BASE+quote(name,safe='/'),headers={'User-Agent':'CatTown-Release-Validation/1.0'}),timeout=25) as res: data=res.read()
+             assert HASH(data)==expected, name+' base changed'; return data
+            except (OSError, TimeoutError):
+             if attempt==2:raise
+             sleep(2**attempt)
+          
+          def assemble(item):
+           name,(output,source,delta)=item;assert not name.startswith('/') and '..' not in Path(name).parts
+           data=fetch(name,source) if source else b''
+           if delta:data=patch(data,base64.b64decode(delta,validate=True))
+           assert HASH(data)==output, name+' release checksum mismatch'; p=Path('site',name);p.parent.mkdir(exist_ok=True,parents=True);p.write_bytes(data)
+          
+          def main():
+           import sys
+           entries=json.load(open(sys.argv[1],encoding='utf-8'))
+           with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:list(pool.map(assemble,entries.items()))
+           assert Path('site/index.html').is_file();print('Verified and built {} files'.format(len(entries)))
+          
+          if __name__=='__main__':main()
+          CAT_PY
+          python3 /tmp/assemble.py /tmp/release.json
+          cat > /tmp/edits.py <<'CAT_ED'
+          import hashlib, pathlib, sys
+          site = pathlib.Path('site')
+
+          def edit(path, pairs):
+              p = site / path
+              s = p.read_text(encoding='utf-8')
+              for old, new, cnt in pairs:
+                  n = s.count(old)
+                  assert n == cnt, (path, old[:60], n, cnt)
+                  s = s.replace(old, new)
+              p.write_text(s, encoding='utf-8')
+              print(path, 'ok')
+
+          # ---------- script.js ----------
+          EA_OLD = 'function Ea(t,e){const n={...t,cats:t.cats.map(l=>({...l,path:null,seg:null}))},i=JSON.stringify(n,(l,c)=>c===1/0?"INF":c);try{localStorage.setItem(gi+t.uid,i)}catch{return!1}const o=Pe();let s=o.list.find(l=>l.uid===t.uid);const a=Dc(t,s);if(e){const l=Nc();l&&(a.thumb=l)}if(s?Object.assign(s,a):o.list.push(a),o.active=t.uid,!qo(o)){for(const l of o.list)l.uid!==t.uid&&(l.thumb=null);qo(o)}return!0}'
+          EA_NEW = 'function Ea(t,e){const n={...t,cats:t.cats.map(l=>({...l,path:null,seg:null}))},i=JSON.stringify(n,(l,c)=>c===1/0?"INF":c);try{if(localStorage.setItem(gi+t.uid,i),localStorage.getItem(gi+t.uid)!==i)return!1}catch{return!1}const o=Pe();let s=o.list.find(l=>l.uid===t.uid);const a=Dc(t,s);if(e){const l=Nc();l&&(a.thumb=l)}if(s?Object.assign(s,a):o.list.push(a),o.active=t.uid,!qo(o)){for(const l of o.list)l.uid!==t.uid&&(l.thumb=null);if(!qo(o))return!1}return!0}'
+
+          Q_OLD = 'function Q(t){if(!(!h||!h.uid))try{h.savedAt=Date.now();const e=performance.now(),n=t||e-Ni>2e4;n&&(Ni=e),Ea(h,n&&!Xe())}catch{}}'
+          CHIP_TEXT = '\\u26A0\\uFE0F \\u05D4\\u05E9\\u05DE\\u05D9\\u05E8\\u05D4 \\u05E0\\u05DB\\u05E9\\u05DC\\u05D4 \\u00B7 \\u05DC\\u05D7\\u05D9\\u05E6\\u05D4 \\u05DC\\u05E0\\u05E1\\u05D5\\u05EA \\u05E9\\u05D5\\u05D1'
+          SAVED_TPL = '`\\u{1F4BE} \\u05E0\\u05E9\\u05DE\\u05E8: ${h.name||"\\u05D4\\u05D1\\u05D9\\u05EA"}`'
+          Q_NEW = ('let Sfv=null;function Sv(t){if(!Sfv){Sfv=document.createElement("button"),Sfv.id="saveFail",'
+           'Sfv.style.cssText="position:fixed;inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:95;padding:10px 14px;border-radius:999px;border:2px solid #b3261e;background:#fff4f2;color:#b3261e;font-weight:700;font-size:14px;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer",'
+           'Sfv.textContent="' + CHIP_TEXT + '",'
+           'Sfv.onclick=()=>{Q(!0)&&(Sv(!1),tt(' + SAVED_TPL + '))},document.body.appendChild(Sfv)}Sfv.classList.toggle("hide",!t)}'
+           'function Q(t){if(!h||!h.uid)return!1;try{h.savedAt=Date.now();const e=performance.now(),n=t||e-Ni>2e4;n&&(Ni=e);const i=Ea(h,n&&!Xe());return Sv(!i),i}catch{return Sv(!0),!1}}')
+
+          BTN_OLD = 'y("saveNowBtn").onclick=()=>{Q(!0),y("menu").classList.add("hide"),tt(`\\u{1F4BE} \\u05E0\\u05E9\\u05DE\\u05E8: ${h.name||"\\u05D4\\u05D1\\u05D9\\u05EA"}`)}'
+          FAIL_TOAST = '"\\u26A0\\uFE0F \\u05D4\\u05E9\\u05DE\\u05D9\\u05E8\\u05D4 \\u05E0\\u05DB\\u05E9\\u05DC\\u05D4 \\u00B7 \\u05D4\\u05D4\\u05EA\\u05E7\\u05D3\\u05DE\\u05D5\\u05EA \\u05DC\\u05D0 \\u05E0\\u05E9\\u05DE\\u05E8\\u05D4"'
+          BTN_NEW = 'y("saveNowBtn").onclick=()=>{const t=Q(!0);y("menu").classList.add("hide"),t?tt(`\\u{1F4BE} \\u05E0\\u05E9\\u05DE\\u05E8: ${h.name||"\\u05D4\\u05D1\\u05D9\\u05EA"}`):tt(' + FAIL_TOAST + ',3600)}'
+
+          edit('script.js', [
+              (EA_OLD, EA_NEW, 1),
+              (Q_OLD, Q_NEW, 1),
+              (BTN_OLD, BTN_NEW, 1),
+              ('catTownOpening1', 'catTownSaveFx1', 6),
+              ('+".js?v="+(t==="camp"?"opening-notice2":"opening2")', '+".js?v="+(t==="camp"?"savefix1":"savefix1")', 1),
+          ])
+          edit('home.js', [('catTownOpening1', 'catTownSaveFx1', 1)])
+          edit('cats8.js', [('cattown-opening1-r8', 'cattown-savefx1-r8', 1), ("'cattown-sz'", "'cattown-sz-sf'", 1)])
+          edit('index.html', [('script.js?v=opening-notice2', 'script.js?v=savefix1', 1)])
+
+          EXPECTED={'index.html': 'c55814ee89106d145985eb293c83015e70a1b25214355f00cbd021997208f948', 'script.js': 'be1ff3f7f4f442ae5aba83da45da7a8b9873f70aa337f9bffd9efcd129002184', 'home.js': 'd7358cc850782a3971f86509ada15e7b600271a7a92833e5f6108caaa66ac279', 'cats8.js': '15366b4e58f5df0735d6a9e9ffe9e03802e1e032a4fc1add36ff7cdd16bf9a1f'}
+          for name,h in EXPECTED.items():
+           d=(site/name).read_bytes();assert hashlib.sha256(d).hexdigest()==h,name
+          print('Save-fix preview edits applied and verified:',', '.join(EXPECTED))
+
+          CAT_ED
+          python3 /tmp/edits.py
+      - run: |
+          cd site
+          git init -b gh-pages
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git add -A
+          git commit -m "Deploy save-fix preview site"
+          git remote add origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          git push -f origin gh-pages
