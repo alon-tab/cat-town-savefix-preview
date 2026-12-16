@@ -1,0 +1,27 @@
+#openingProgress[hidden],#openingTarget[hidden]{display:none}
+#openingProgress{position:absolute;z-index:2;top:10px;inset-inline-start:10px;width:min(320px,calc(100% - 70px));box-sizing:border-box;padding:10px 12px;border-radius:15px;background:#fff8ec;color:#402d21;border:1px solid #d9b897;box-shadow:0 3px 12px #39201034;text-align:start;font:500 14px/1.35 system-ui,sans-serif}
+.opening-row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.opening-row strong{font-size:15px} #openingCount{font-variant-numeric:tabular-nums;white-space:nowrap}
+#openingMeter{display:block;width:100%;height:8px;margin:6px 0;accent-color:#3b755b}#openingHint{margin:0}#openingHint:focus{outline:none}
+#openingTarget{position:absolute;z-index:2;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;padding:0;display:grid;place-items:center;border:2px solid #61391e;background:#ffe0aa;color:#48270e;font-size:24px;box-shadow:0 0 0 4px #fff8eea0,0 3px 9px #3d230566;touch-action:manipulation;cursor:pointer;isolation:isolate}
+#openingTarget::after{content:"";position:absolute;width:10px;height:10px;bottom:-5px;left:17px;transform:rotate(45deg);border-right:2px solid #61391e;border-bottom:2px solid #61391e;background:#ffe0aa;z-index:-1}
+#openingTarget:focus-visible,#openingLetter:focus-visible{outline:3px solid #175f4d;outline-offset:3px}
+@media (max-height:500px){#openingProgress{padding:6px 9px;top:4px}.opening-row strong{font-size:14px}#openingMeter{margin:4px 0}}
+#openingLinks[hidden]{display:none}#openingLinks{display:flex;flex-wrap:wrap;gap:0 15px}#openingLinks button{font:inherit;color:#5d3421;background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:4px 0 0;min-height:36px}#openingLinks button:focus-visible{outline:3px solid #175f4d;outline-offset:1px}
+body.opening-active #cpBtn{display:none!important}body.opening-active #tickRow{visibility:hidden}
+#openingCoax[hidden],#openingCat[hidden]{display:none}
+#openingCoax{margin-top:8px;padding:5px 8px;border:1px solid #dfc7a9;border-radius:10px;background:#fff2db}
+.opening-trust-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#openingHearts{color:#914932;direction:ltr;white-space:nowrap;font-size:16px;letter-spacing:2px}
+#openingCat{display:inline-block;background:#f5d4a9;border:1px solid #bd9366;border-radius:8px;color:#442b1d;font:700 14px/1.2 system-ui,sans-serif;padding:4px 10px;min-height:44px;cursor:pointer}
+#openingCat[aria-disabled=true]{opacity:.7;cursor:default}
+#openingCat:focus-visible,#openingTrust:focus-visible{outline:3px solid #175f4d;outline-offset:2px}
+
+/* Collapsible opening notice, independent of campaign progress. */
+#openingToggle[hidden]{display:none}
+#openingClose{width:44px;height:44px;display:grid;place-items:center;padding:0;cursor:pointer;touch-action:manipulation;color:#593422;background:#fff8ec;border:1px solid #d9b897;border-radius:13px}
+#openingClose{position:absolute;top:2px;inset-inline-end:3px;border-color:transparent;background:transparent}
+#openingProgress{font-family:'Varela Round',system-ui,sans-serif;max-height:calc(100% - 20px);overflow-y:auto;overscroll-behavior:contain}
+#openingProgress .opening-row{padding-inline-end:44px;min-height:32px;align-items:center}
+#openingToggle:focus-visible,#openingClose:focus-visible{outline:3px solid #175f4d;outline-offset:-3px}
+/* Collapsed launcher: lives inside the left control column (#cam); size, border, background and shadow come from the shared #cam button rules. Only a lowercase i is shown. */
+#openingToggle{color:#5b3f2e;font:700 18px/1 'Varela Round',system-ui,sans-serif}

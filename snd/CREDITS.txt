@@ -1,0 +1,6 @@
+Cat Town v0.5.0 — meow clips (trimmed to one meow, high-pass 180 Hz, loudness-normalised, 22 kHz mono MP3 40 kbps)
+meow1.mp3 <- File:2015-11-24.νιαούρισμα.Νιάου.noise reduced.flac | CC0 | Tsester | https://commons.wikimedia.org/wiki/File:2015-11-24.νιαούρισμα.Νιάου.noise_reduced.flac | segment 0.12-0.98 s
+meow2.mp3 <- File:Meow of a pleading cat.oga | Public domain | Heismark | https://commons.wikimedia.org/wiki/File:Meow_of_a_pleading_cat.oga | segment 3.68-4.78 s
+meow3.mp3 <- File:Meow of a Siamese cat - freemaster2.wav | CC0 | freemaster2 | https://commons.wikimedia.org/wiki/File:Meow_of_a_Siamese_cat_-_freemaster2.wav | segment 0.22-1.1 s
+meow4.mp3 <- File:GettingOutImpatient.ogg | Public domain | Heismark | https://commons.wikimedia.org/wiki/File:GettingOutImpatient.ogg | segment 4.58-5.4 s
+Purr, button clicks and pops are synthesised in the browser (WebAudio), 0 KB.
