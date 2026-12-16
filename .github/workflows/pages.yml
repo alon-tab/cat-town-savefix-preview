@@ -671,13 +671,13 @@ jobs:
               (Q_OLD, Q_NEW, 1),
               (BTN_OLD, BTN_NEW, 1),
               ('catTownOpening1', 'catTownSaveFx1', 6),
-              ('+".js?v="+(t==="camp"?"opening-notice2":"opening2")', '+".js?v="+(t==="camp"?"savefix1":"savefix1")', 1),
+              ('+".js?v="+(t==="camp"?"opening-notice2":"opening2")', '+".js?v="+(t==="camp"?"savefix2":"savefix2")', 1),
           ])
           edit('home.js', [('catTownOpening1', 'catTownSaveFx1', 1)])
           edit('cats8.js', [('cattown-opening1-r8', 'cattown-savefx1-r8', 1), ("'cattown-sz'", "'cattown-sz-sf'", 1)])
-          edit('index.html', [('script.js?v=opening-notice2', 'script.js?v=savefix1', 1)])
+          edit('index.html', [('script.js?v=opening-notice2', 'script.js?v=savefix2', 1)])
 
-          EXPECTED={'index.html': 'c55814ee89106d145985eb293c83015e70a1b25214355f00cbd021997208f948', 'script.js': '92980caac812e13cfee430b84448415b0d24955ef5e076a7b05b9296c3b39893', 'home.js': 'd7358cc850782a3971f86509ada15e7b600271a7a92833e5f6108caaa66ac279', 'cats8.js': '15366b4e58f5df0735d6a9e9ffe9e03802e1e032a4fc1add36ff7cdd16bf9a1f'}
+          EXPECTED={'index.html': 'fcb1162179b494f525b47d0a40f19f07b8bc767e8b3f95b0fed0abf6be048c92', 'script.js': '9e69f6cc6cb20d9cc5c4ce3442f0461f9be6ebf005e7cb5e8aad07dbbbac91ff', 'home.js': 'd7358cc850782a3971f86509ada15e7b600271a7a92833e5f6108caaa66ac279', 'cats8.js': '15366b4e58f5df0735d6a9e9ffe9e03802e1e032a4fc1add36ff7cdd16bf9a1f'}
           for name,h in EXPECTED.items():
            d=(site/name).read_bytes();assert hashlib.sha256(d).hexdigest()==h,name
           print('Save-fix preview edits applied and verified:',', '.join(EXPECTED))
