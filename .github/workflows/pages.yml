@@ -657,7 +657,7 @@ jobs:
           CHIP_TEXT = '\\u26A0\\uFE0F \\u05D4\\u05E9\\u05DE\\u05D9\\u05E8\\u05D4 \\u05E0\\u05DB\\u05E9\\u05DC\\u05D4 \\u00B7 \\u05DC\\u05D7\\u05D9\\u05E6\\u05D4 \\u05DC\\u05E0\\u05E1\\u05D5\\u05EA \\u05E9\\u05D5\\u05D1'
           SAVED_TPL = '`\\u{1F4BE} \\u05E0\\u05E9\\u05DE\\u05E8: ${h.name||"\\u05D4\\u05D1\\u05D9\\u05EA"}`'
           Q_NEW = ('let Sfv=null;function Sv(t){if(!Sfv){Sfv=document.createElement("button"),Sfv.id="saveFail",'
-           'Sfv.style.cssText="position:fixed;inset-inline-end:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:95;padding:10px 14px;border-radius:999px;border:2px solid #b3261e;background:#fff4f2;color:#b3261e;font-weight:700;font-size:14px;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer",'
+           'Sfv.style.cssText="position:fixed;inset-inline-end:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:95;padding:10px 14px;border-radius:999px;border:2px solid #b3261e;background:#fff4f2;color:#b3261e;font-weight:700;font-size:14px;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer",'
            'Sfv.textContent="' + CHIP_TEXT + '",'
            'Sfv.onclick=()=>{Q(!0)&&(Sv(!1),tt(' + SAVED_TPL + '))},document.body.appendChild(Sfv)}Sfv.classList.toggle("hide",!t)}'
            'function Q(t){if(!h||!h.uid)return!1;try{h.savedAt=Date.now();const e=performance.now(),n=t||e-Ni>2e4;n&&(Ni=e);const i=Ea(h,n&&!Xe());return Sv(!i),i}catch{return Sv(!0),!1}}')
@@ -677,7 +677,7 @@ jobs:
           edit('cats8.js', [('cattown-opening1-r8', 'cattown-savefx1-r8', 1), ("'cattown-sz'", "'cattown-sz-sf'", 1)])
           edit('index.html', [('script.js?v=opening-notice2', 'script.js?v=savefix1', 1)])
 
-          EXPECTED={'index.html': 'c55814ee89106d145985eb293c83015e70a1b25214355f00cbd021997208f948', 'script.js': 'be1ff3f7f4f442ae5aba83da45da7a8b9873f70aa337f9bffd9efcd129002184', 'home.js': 'd7358cc850782a3971f86509ada15e7b600271a7a92833e5f6108caaa66ac279', 'cats8.js': '15366b4e58f5df0735d6a9e9ffe9e03802e1e032a4fc1add36ff7cdd16bf9a1f'}
+          EXPECTED={'index.html': 'c55814ee89106d145985eb293c83015e70a1b25214355f00cbd021997208f948', 'script.js': '92980caac812e13cfee430b84448415b0d24955ef5e076a7b05b9296c3b39893', 'home.js': 'd7358cc850782a3971f86509ada15e7b600271a7a92833e5f6108caaa66ac279', 'cats8.js': '15366b4e58f5df0735d6a9e9ffe9e03802e1e032a4fc1add36ff7cdd16bf9a1f'}
           for name,h in EXPECTED.items():
            d=(site/name).read_bytes();assert hashlib.sha256(d).hexdigest()==h,name
           print('Save-fix preview edits applied and verified:',', '.join(EXPECTED))
